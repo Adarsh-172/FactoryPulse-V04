@@ -1,0 +1,34 @@
+reading_id,date,reading_time,machine_id,machine_type,category,metric,value,unit,status,notes,data_origin
+SR-001,2026-09-29,08:15,PRESS-01,Hydraulic press,vibration_reading,vibration,8.6,mm/s,alarm,Main hydraulic pump housing vibration; bearing wear suspected and grinding noise reported.,synthetic_demo
+SR-002,2026-09-29,08:20,PRESS-01,Hydraulic press,temperature_reading,temperature,89.5,C,warning,Hydraulic oil temperature elevated while the main pump was vibrating.,synthetic_demo
+SR-003,2026-10-05,16:10,PRESS-01,Hydraulic press,vibration_reading,vibration,2.7,mm/s,normal,Follow-up reading after the worn main pump bearing (SKF 6208) was replaced; vibration back within the 4.5 mm/s limit.,synthetic_demo
+SR-004,2026-10-16,11:05,PRESS-01,Hydraulic press,pressure_reading,pressure,96.0,bar,alarm,Hydraulic system pressure below the 120 bar minimum; clamping force inconsistent.,synthetic_demo
+SR-005,2026-10-17,15:30,PRESS-01,Hydraulic press,pressure_reading,pressure,142.0,bar,normal,Hydraulic pressure restored after return filter replacement and relief valve reseating.,synthetic_demo
+SR-006,2026-11-04,13:40,PRESS-01,Hydraulic press,temperature_reading,temperature,84.0,C,warning,Hydraulic oil temperature warning; oil cooler core fouled with dust.,synthetic_demo
+SR-007,2026-11-05,16:00,PRESS-01,Hydraulic press,temperature_reading,temperature,62.0,C,normal,Hydraulic oil temperature stable after oil cooler cleaning.,synthetic_demo
+SR-008,2026-09-18,14:05,PRESS-01,Hydraulic press,temperature_reading,temperature,94.0,C,alarm,Hydraulic oil temperature trip during the second shift; cooler fan belt failure suspected.,synthetic_demo
+SR-009,2026-10-02,07:50,CNC-02,CNC milling machine,vibration_reading,vibration,4.8,mm/s,warning,Spindle vibration slightly above the 4.5 mm/s alert limit during the monthly route survey.,synthetic_demo
+SR-010,2026-10-11,09:40,CNC-02,CNC milling machine,vibration_reading,vibration,6.9,mm/s,alarm,Spindle vibration alarm with audible whine during finishing passes.,synthetic_demo
+SR-011,2026-10-12,17:00,CNC-02,CNC milling machine,vibration_reading,vibration,2.2,mm/s,normal,Spindle vibration after spindle bearing replacement; within limit.,synthetic_demo
+SR-012,2026-10-24,11:20,CNC-02,CNC milling machine,temperature_reading,temperature,58.0,C,warning,Spindle temperature warning during long finishing cycles; coolant nozzle flow weak.,synthetic_demo
+SR-013,2026-10-25,10:00,CNC-02,CNC milling machine,temperature_reading,temperature,46.0,C,normal,Spindle temperature stable after the blocked coolant nozzle was cleaned.,synthetic_demo
+SR-014,2026-09-14,09:00,CNC-02,CNC milling machine,temperature_reading,temperature,47.0,C,normal,Routine spindle temperature check during planned bearing inspection.,synthetic_demo
+SR-015,2026-10-03,14:20,COMP-04,Air compressor,temperature_reading,temperature,116.0,C,alarm,High discharge air temperature alarm; oil cooler fins blocked and coolant low.,synthetic_demo
+SR-016,2026-10-03,14:22,COMP-04,Air compressor,pressure_reading,pressure,7.6,bar,warning,Discharge pressure elevated during the overheating event.,synthetic_demo
+SR-017,2026-10-04,16:45,COMP-04,Air compressor,temperature_reading,temperature,78.0,C,normal,"Discharge temperature returned to normal after oil cooler cleaning, coolant refill and thermostat replacement.",synthetic_demo
+SR-018,2026-10-27,09:15,COMP-04,Air compressor,pressure_reading,pressure,5.2,bar,alarm,Discharge pressure low during a fluctuation event (range 5.2 to 7.8 bar); intake filter clogged and relief valve sticking.,synthetic_demo
+SR-019,2026-10-28,14:00,COMP-04,Air compressor,pressure_reading,pressure,7.0,bar,normal,Discharge pressure stable after intake filter and pressure relief valve replacement.,synthetic_demo
+SR-020,2026-10-07,10:10,PUMP-03,Coolant circulation pump,pressure_reading,pressure,2.1,bar,alarm,Coolant discharge pressure low during the low-flow alarm; scale blockage suspected.,synthetic_demo
+SR-021,2026-10-07,10:15,PUMP-03,Coolant circulation pump,temperature_reading,temperature,61.5,C,warning,Coolant supply temperature rising while coolant flow was low.,synthetic_demo
+SR-022,2026-10-08,13:30,PUMP-03,Coolant circulation pump,pressure_reading,pressure,4.2,bar,normal,Coolant discharge pressure restored after impeller descaling and suction strainer replacement; flow 42 L/min.,synthetic_demo
+SR-023,2026-11-01,08:30,PUMP-03,Coolant circulation pump,vibration_reading,vibration,4.6,mm/s,warning,Motor vibration slightly above the 4.5 mm/s alert limit; early bearing grease degradation suspected.,synthetic_demo
+SR-024,2026-10-19,15:30,CONV-05,Conveyor drive gearbox,vibration_reading,vibration,7.2,mm/s,alarm,Drive-end bearing vibration with rumbling noise; inner race wear and pulley misalignment suspected.,synthetic_demo
+SR-025,2026-10-20,16:15,CONV-05,Conveyor drive gearbox,vibration_reading,vibration,2.4,mm/s,normal,Gearbox vibration after drive-end bearing replacement (SKF 6206) and pulley alignment.,synthetic_demo
+SR-026,2026-10-30,10:05,CONV-05,Conveyor drive gearbox,temperature_reading,temperature,49.0,C,normal,Gearbox oil temperature normal during start-up after belt re-tensioning.,synthetic_demo
+SR-027,2026-13-05,09:00,PRESS-01,Hydraulic press,temperature_reading,temperature,64.0,C,normal,Routine temperature check.,synthetic_demo
+SR-028,2026-11-03,09:00,,Air compressor,pressure_reading,pressure,7.0,bar,normal,Routine pressure check.,synthetic_demo
+SR-029,2026-11-03,09:30,PRESS-01,Hydraulic press,vibration_reading,vibration,high,mm/s,warning,Vibration noted as high by the operator.,synthetic_demo
+SR-030,2026-11-03,10:00,PRESS-01,Hydraulic press,temperature_reading,temperature,950.0,C,alarm,Sensor spike recorded during a test.,synthetic_demo
+SR-031,2026-11-03,10:15,COMP-04,Air compressor,temperature_reading,temperature,62.0,bar,normal,Unit entered incorrectly during export.,synthetic_demo
+SR-015,2026-10-03,14:20,COMP-04,Air compressor,temperature_reading,temperature,116.0,C,alarm,High discharge air temperature alarm; oil cooler fins blocked and coolant low.,synthetic_demo
+,,,,,,,,,,,

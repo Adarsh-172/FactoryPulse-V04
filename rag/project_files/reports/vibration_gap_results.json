@@ -1,0 +1,440 @@
+{
+  "generated_by": "vibration_gap_analysis.py",
+  "question": "What abnormal vibration reading was recorded on the PRESS-01 hydraulic press on 29 September 2026 and what caused it?",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "top_k": 3,
+  "relevance_criteria": {
+    "keyword_groups": [
+      [
+        "press-01"
+      ],
+      [
+        "8.6"
+      ],
+      [
+        "bearing",
+        "coupling",
+        "spalling"
+      ]
+    ],
+    "rule": "A retrieved chunk is relevant only when its content contains at least one term from every group (machine PRESS-01, reading 8.6, and a cause/component term: bearing, coupling or spalling). Evaluated on the actual retrieved text."
+  },
+  "baseline_files": [
+    {
+      "file": "baseline/vectorstore_pdf_only/index.faiss",
+      "exists": true,
+      "bytes": 3117
+    },
+    {
+      "file": "baseline/vectorstore_pdf_only/index.pkl",
+      "exists": true,
+      "bytes": 2655
+    }
+  ],
+  "missing_information_before": [
+    "No machine identifiers: 0 chunks in the original PDF mention PRESS-01 or any other machine ID.",
+    "No numeric vibration measurement: 0 chunks contain '8.6' or any mm/s reading, alarm threshold or status.",
+    "No bearing/coupling failure detail or root cause: 0 chunks mention 'bearing', 'coupling' or 'spalling'.",
+    "No maintenance or incident records: no work orders, incident descriptions, corrective actions, technicians or event dates.",
+    "The PDF only mentions vibration as a generic dashboard example."
+  ],
+  "before": {
+    "vectorstore_dir": "baseline/vectorstore_pdf_only",
+    "description": "Untouched original single-PDF FAISS index from the earlier FactoryPulse submission (2 vectors from 1 PDF page; metadata limited to legacy source/page).",
+    "index_vectors": 2,
+    "corpus_stats": {
+      "chunks": 2,
+      "characters": 1798,
+      "term_chunk_counts": {
+        "vibration": 1,
+        "temperature": 1,
+        "pressure": 1,
+        "maintenance": 2,
+        "incident": 1,
+        "press-01": 0,
+        "8.6": 0,
+        "bearing": 0,
+        "coupling": 0
+      },
+      "vibration_text_fragments": [
+        "Examples of readings include temperature, vibration, pressure and machine speed"
+      ]
+    },
+    "top3": [
+      {
+        "rank": 1,
+        "chunk_id": "PDF-BASELINE-C01",
+        "source": "FactoryPulse public client knowledge.pdf",
+        "date": "not stored",
+        "category": "not stored",
+        "machine_id": "not stored",
+        "data_origin": "not stored",
+        "distance": 1.44483,
+        "relevant": false,
+        "matched_terms": [],
+        "content": "FactoryPulse | Public client knowledge | 13 November 2026\nFactoryPulse client overview\nPublic product information for short chatbot answers\nWhat FactoryPulse does\nFactoryPulse helps manufacturing teams monitor machine condition, follow production progress and\ncoordinate maintenance through one clear interface.\nWho it helps\nOperators monitor their workstations and report concerns. Supervisors coordinate their teams.\nMaintenance staff handle repairs. Managers review performance. Administrators manage authorized\naccess.\nWhat the dashboards show\nClear charts show machine readings, production progress, good and rejected parts, and incident\nstatus. Examples of readings include temperature, vibration, pressure and machine speed. Available\ninformation depends on the user\u2019s authorized access.\nHow issues are handled\nA concern can be reported, reviewed, assigned for repair and marked resolved. The responsible team\ncan follow progress through the app.\nHow guidance helps",
+        "content_snippet": "FactoryPulse | Public client knowledge | 13 November 2026 FactoryPulse client overview Public product information for short chatbot answers What FactoryPulse does FactoryPulse helps manufacturing teams monitor machine condition, follow p...",
+        "legacy_metadata": {
+          "source": "data/FactoryPulse public client Knowledge.pdf",
+          "page": 0
+        }
+      },
+      {
+        "rank": 2,
+        "chunk_id": "PDF-BASELINE-C02",
+        "source": "FactoryPulse public client knowledge.pdf",
+        "date": "not stored",
+        "category": "not stored",
+        "machine_id": "not stored",
+        "data_origin": "not stored",
+        "distance": 1.601819,
+        "relevant": false,
+        "matched_terms": [],
+        "content": "How issues are handled\nA concern can be reported, reviewed, assigned for repair and marked resolved. The responsible team\ncan follow progress through the app.\nHow guidance helps\nThe assistant explains app features and helps users find relevant guidance. Equipment work must\nfollow approved site procedures and be handled by authorized people.\nValue for clients\nFactoryPulse supports clearer monitoring, better maintenance coordination and easier production\nreviews. Actual savings and financial results depend on verified factory evidence; no specific profit or\ndowntime reduction is guaranteed.\nDemonstration information\nDemonstrations may use synthetic readings and fictional examples. They are not evidence of actual\ncustomer production, revenue or profit. Current machine values require authorized, up-to-date\ninformation.",
+        "content_snippet": "How issues are handled A concern can be reported, reviewed, assigned for repair and marked resolved. The responsible team can follow progress through the app. How guidance helps The assistant explains app features and helps users find re...",
+        "legacy_metadata": {
+          "source": "data/FactoryPulse public client Knowledge.pdf",
+          "page": 0
+        }
+      }
+    ],
+    "relevant_chunks": 0,
+    "passed": false
+  },
+  "after": {
+    "vectorstore_dir": "vectorstore",
+    "description": "V0.4 multi-source, metadata-aware FAISS index (original PDF + three synthetic demonstration CSVs) built by ingest.py.",
+    "index_vectors": 54,
+    "corpus_stats": {
+      "chunks": 54,
+      "sources": [
+        "FactoryPulse public client knowledge.pdf",
+        "incident_logs.csv",
+        "maintenance_records.csv",
+        "sensor_readings.csv"
+      ],
+      "term_chunk_counts": {
+        "vibration": 20,
+        "temperature": 20,
+        "pressure": 12,
+        "maintenance": 16,
+        "incident": 14,
+        "press-01": 17,
+        "8.6": 3,
+        "bearing": 19,
+        "coupling": 1
+      }
+    },
+    "top3": [
+      {
+        "rank": 1,
+        "chunk_id": "INC-002-C01",
+        "doc_id": "INC-002",
+        "source": "incident_logs.csv",
+        "date": "2026-09-29",
+        "category": "vibration_incident",
+        "machine_id": "PRESS-01",
+        "data_origin": "synthetic_demo",
+        "distance": 0.549087,
+        "relevant": true,
+        "matched_terms": [
+          "press-01",
+          "8.6",
+          "bearing"
+        ],
+        "content": "Synthetic incident log INC-002 dated 2026-09-29 for machine PRESS-01 (Hydraulic press). Category: vibration_incident. Severity: High. Incident description: Operator reported abnormal vibration and grinding noise from the PRESS-01 main hydraulic pump; a vibration meter recorded 8.6 mm/s on the pump housing. Root cause: Main hydraulic pump bearing outer race spalling caused by inadequate lubrication. Corrective action: Press stopped for bearing replacement under MNT-003; vibration fell from 8.6 mm/s to 2.7 mm/s after repair. Reported by: L. Fernandes. Status: Closed. Data origin: synthetic demonstration data, not real factory history.",
+        "content_snippet": "Synthetic incident log INC-002 dated 2026-09-29 for machine PRESS-01 (Hydraulic press). Category: vibration_incident. Severity: High. Incident description: Operator reported abnormal vibration and grinding noise from the PRESS-01 main hy..."
+      },
+      {
+        "rank": 2,
+        "chunk_id": "SR-001-C01",
+        "doc_id": "SR-001",
+        "source": "sensor_readings.csv",
+        "date": "2026-09-29",
+        "category": "vibration_reading",
+        "machine_id": "PRESS-01",
+        "data_origin": "synthetic_demo",
+        "distance": 0.604553,
+        "relevant": true,
+        "matched_terms": [
+          "press-01",
+          "8.6",
+          "bearing"
+        ],
+        "content": "Synthetic sensor reading SR-001 recorded on 2026-09-29 at 08:15 for machine PRESS-01 (Hydraulic press). Category: vibration_reading. Metric: vibration. Value: 8.6 mm/s. Status: alarm. Notes: Main hydraulic pump housing vibration; bearing wear suspected and grinding noise reported. Data origin: synthetic demonstration data, not real sensor measurements or real factory history.",
+        "content_snippet": "Synthetic sensor reading SR-001 recorded on 2026-09-29 at 08:15 for machine PRESS-01 (Hydraulic press). Category: vibration_reading. Metric: vibration. Value: 8.6 mm/s. Status: alarm. Notes: Main hydraulic pump housing vibration; bearing..."
+      },
+      {
+        "rank": 3,
+        "chunk_id": "SR-003-C01",
+        "doc_id": "SR-003",
+        "source": "sensor_readings.csv",
+        "date": "2026-10-05",
+        "category": "vibration_reading",
+        "machine_id": "PRESS-01",
+        "data_origin": "synthetic_demo",
+        "distance": 0.613183,
+        "relevant": false,
+        "matched_terms": [],
+        "content": "Synthetic sensor reading SR-003 recorded on 2026-10-05 at 16:10 for machine PRESS-01 (Hydraulic press). Category: vibration_reading. Metric: vibration. Value: 2.7 mm/s. Status: normal. Notes: Follow-up reading after the worn main pump bearing (SKF 6208) was replaced; vibration back within the 4.5 mm/s limit. Data origin: synthetic demonstration data, not real sensor measurements or real factory history.",
+        "content_snippet": "Synthetic sensor reading SR-003 recorded on 2026-10-05 at 16:10 for machine PRESS-01 (Hydraulic press). Category: vibration_reading. Metric: vibration. Value: 2.7 mm/s. Status: normal. Notes: Follow-up reading after the worn main pump be..."
+      }
+    ],
+    "relevant_chunks": 2,
+    "passed": true,
+    "best_evidence_rank": 1,
+    "best_chunk_id": "INC-002-C01"
+  },
+  "added_vibration_records": [
+    {
+      "doc_id": "MNT-002",
+      "chunk_id": "MNT-002-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-09-22",
+      "category": "vibration_maintenance",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "MNT-003",
+      "chunk_id": "MNT-003-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-10-05",
+      "category": "bearing_maintenance",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "MNT-006",
+      "chunk_id": "MNT-006-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-10-20",
+      "category": "bearing_maintenance",
+      "machine_id": "CONV-05",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "MNT-007",
+      "chunk_id": "MNT-007-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-10-02",
+      "category": "vibration_maintenance",
+      "machine_id": "CNC-02",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "MNT-008",
+      "chunk_id": "MNT-008-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-10-12",
+      "category": "bearing_maintenance",
+      "machine_id": "CNC-02",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "MNT-011",
+      "chunk_id": "MNT-011-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-11-02",
+      "category": "bearing_maintenance",
+      "machine_id": "PUMP-03",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "MNT-014",
+      "chunk_id": "MNT-014-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-11-08",
+      "category": "bearing_maintenance",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "INC-002",
+      "chunk_id": "INC-002-C01",
+      "source": "incident_logs.csv",
+      "date": "2026-09-29",
+      "category": "vibration_incident",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "INC-005",
+      "chunk_id": "INC-005-C01",
+      "source": "incident_logs.csv",
+      "date": "2026-10-11",
+      "category": "vibration_incident",
+      "machine_id": "CNC-02",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "INC-007",
+      "chunk_id": "INC-007-C01",
+      "source": "incident_logs.csv",
+      "date": "2026-10-19",
+      "category": "vibration_incident",
+      "machine_id": "CONV-05",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "INC-010",
+      "chunk_id": "INC-010-C01",
+      "source": "incident_logs.csv",
+      "date": "2026-11-01",
+      "category": "vibration_incident",
+      "machine_id": "PUMP-03",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-001",
+      "chunk_id": "SR-001-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-09-29",
+      "category": "vibration_reading",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-002",
+      "chunk_id": "SR-002-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-09-29",
+      "category": "temperature_reading",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-003",
+      "chunk_id": "SR-003-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-10-05",
+      "category": "vibration_reading",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-009",
+      "chunk_id": "SR-009-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-10-02",
+      "category": "vibration_reading",
+      "machine_id": "CNC-02",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-010",
+      "chunk_id": "SR-010-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-10-11",
+      "category": "vibration_reading",
+      "machine_id": "CNC-02",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-011",
+      "chunk_id": "SR-011-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-10-12",
+      "category": "vibration_reading",
+      "machine_id": "CNC-02",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-023",
+      "chunk_id": "SR-023-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-11-01",
+      "category": "vibration_reading",
+      "machine_id": "PUMP-03",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-024",
+      "chunk_id": "SR-024-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-10-19",
+      "category": "vibration_reading",
+      "machine_id": "CONV-05",
+      "data_origin": "synthetic_demo"
+    },
+    {
+      "doc_id": "SR-025",
+      "chunk_id": "SR-025-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-10-20",
+      "category": "vibration_reading",
+      "machine_id": "CONV-05",
+      "data_origin": "synthetic_demo"
+    }
+  ],
+  "added_vibration_records_by_source": {
+    "maintenance_records.csv": 7,
+    "incident_logs.csv": 4,
+    "sensor_readings.csv": 9
+  },
+  "key_records": [
+    {
+      "doc_id": "SR-001",
+      "chunk_id": "SR-001-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-09-29",
+      "category": "vibration_reading",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo",
+      "content_excerpt": "Synthetic sensor reading SR-001 recorded on 2026-09-29 at 08:15 for machine PRESS-01 (Hydraulic press). Category: vibration_reading. Metric: vibration. Value: 8.6 mm/s. Status: alarm. Notes: Main hydraulic pump housing vibration; bearing wear suspected and..."
+    },
+    {
+      "doc_id": "INC-002",
+      "chunk_id": "INC-002-C01",
+      "source": "incident_logs.csv",
+      "date": "2026-09-29",
+      "category": "vibration_incident",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo",
+      "content_excerpt": "Synthetic incident log INC-002 dated 2026-09-29 for machine PRESS-01 (Hydraulic press). Category: vibration_incident. Severity: High. Incident description: Operator reported abnormal vibration and grinding noise from the PRESS-01 main hydraulic pump; a vibr..."
+    },
+    {
+      "doc_id": "SR-003",
+      "chunk_id": "SR-003-C01",
+      "source": "sensor_readings.csv",
+      "date": "2026-10-05",
+      "category": "vibration_reading",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo",
+      "content_excerpt": "Synthetic sensor reading SR-003 recorded on 2026-10-05 at 16:10 for machine PRESS-01 (Hydraulic press). Category: vibration_reading. Metric: vibration. Value: 2.7 mm/s. Status: normal. Notes: Follow-up reading after the worn main pump bearing (SKF 6208) was..."
+    },
+    {
+      "doc_id": "MNT-002",
+      "chunk_id": "MNT-002-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-09-22",
+      "category": "vibration_maintenance",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo",
+      "content_excerpt": "Synthetic maintenance record MNT-002 dated 2026-09-22 for machine PRESS-01 (Hydraulic press). Category: vibration_maintenance. Maintenance type: Corrective. Activity: Investigated abnormal vibration reported on the main hydraulic pump. Findings: Vibration m..."
+    },
+    {
+      "doc_id": "MNT-003",
+      "chunk_id": "MNT-003-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-10-05",
+      "category": "bearing_maintenance",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo",
+      "content_excerpt": "Synthetic maintenance record MNT-003 dated 2026-10-05 for machine PRESS-01 (Hydraulic press). Category: bearing_maintenance. Maintenance type: Corrective. Activity: Replaced worn main hydraulic pump bearing on PRESS-01. Findings: Main pump bearing (SKF 6208..."
+    },
+    {
+      "doc_id": "MNT-014",
+      "chunk_id": "MNT-014-C01",
+      "source": "maintenance_records.csv",
+      "date": "2026-11-08",
+      "category": "bearing_maintenance",
+      "machine_id": "PRESS-01",
+      "data_origin": "synthetic_demo",
+      "content_excerpt": "Synthetic maintenance record MNT-014 dated 2026-11-08 for machine PRESS-01 (Hydraulic press). Category: bearing_maintenance. Maintenance type: Preventive. Activity: Follow-up bearing inspection on PRESS-01 main hydraulic pump after replacement. Findings: Re..."
+    }
+  ],
+  "before_relevant_chunks": 0,
+  "after_relevant_chunks": 2,
+  "improved": true
+}

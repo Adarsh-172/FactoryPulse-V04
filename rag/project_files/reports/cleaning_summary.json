@@ -1,0 +1,233 @@
+{
+  "schema_version": "0.4",
+  "pipeline": "data_cleaning.py",
+  "chunking": {
+    "splitter": "RecursiveCharacterTextSplitter",
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "totals": {
+    "rows_before_cleaning": 68,
+    "empty_rows_removed": 3,
+    "duplicate_rows_removed": 3,
+    "invalid_records_removed": 9,
+    "rows_after_cleaning": 53,
+    "chunks_created": 54
+  },
+  "by_source": {
+    "FactoryPulse public client knowledge.pdf": {
+      "kind": "pdf",
+      "data_origin": "original_pdf",
+      "provenance": "Original FactoryPulse public product-knowledge PDF from the earlier submission (kept unchanged).",
+      "raw_sha256": "090c2dea74e2d959fd1d657929b8e79f333fd62452e5170952ef9530f765eda5",
+      "rows_before": 1,
+      "empty_rows_removed": 0,
+      "duplicate_rows_removed": 0,
+      "invalid_records_removed": 0,
+      "rows_after": 1,
+      "chunks_created": 2
+    },
+    "maintenance_records.csv": {
+      "kind": "csv",
+      "data_origin": "synthetic_demo",
+      "provenance": "Synthetic demonstration data generated for V0.4 (not real factory history).",
+      "raw_sha256": "9fbeaa906e95b5f5db12f55aa86ee27997d64fd832928692bd54866bdeccdf93",
+      "rows_before": 18,
+      "empty_rows_removed": 1,
+      "duplicate_rows_removed": 1,
+      "invalid_records_removed": 2,
+      "rows_after": 14,
+      "chunks_created": 14
+    },
+    "incident_logs.csv": {
+      "kind": "csv",
+      "data_origin": "synthetic_demo",
+      "provenance": "Synthetic demonstration data generated for V0.4 (not real factory history).",
+      "raw_sha256": "29f0b0dc44e14f474235b2bcb35b9210eb496791b2d0622ef7e53af81d659efb",
+      "rows_before": 16,
+      "empty_rows_removed": 1,
+      "duplicate_rows_removed": 1,
+      "invalid_records_removed": 2,
+      "rows_after": 12,
+      "chunks_created": 12
+    },
+    "sensor_readings.csv": {
+      "kind": "csv",
+      "data_origin": "synthetic_demo",
+      "provenance": "Synthetic demonstration data generated for V0.4 (not real sensor measurements).",
+      "raw_sha256": "dccae2ffb9eb7c29795186b14ef3e095bfc5fcf27d1eab798c6898a5c04ab00e",
+      "rows_before": 33,
+      "empty_rows_removed": 1,
+      "duplicate_rows_removed": 1,
+      "invalid_records_removed": 5,
+      "rows_after": 26,
+      "chunks_created": 26
+    }
+  },
+  "empty_rows": [
+    {
+      "source": "maintenance_records.csv",
+      "row_number": 19
+    },
+    {
+      "source": "incident_logs.csv",
+      "row_number": 17
+    },
+    {
+      "source": "sensor_readings.csv",
+      "row_number": 34
+    }
+  ],
+  "duplicate_rows": [
+    {
+      "source": "maintenance_records.csv",
+      "row_number": 18,
+      "record_id": "MNT-006",
+      "duplicate_of_row": 7
+    },
+    {
+      "source": "incident_logs.csv",
+      "row_number": 16,
+      "record_id": "INC-004",
+      "duplicate_of_row": 5
+    },
+    {
+      "source": "sensor_readings.csv",
+      "row_number": 33,
+      "record_id": "SR-015",
+      "duplicate_of_row": 16
+    }
+  ],
+  "invalid_records": [
+    {
+      "source": "maintenance_records.csv",
+      "row_number": 16,
+      "record_id": "MNT-015",
+      "reasons": [
+        "invalid calendar date '2026-13-42'"
+      ]
+    },
+    {
+      "source": "maintenance_records.csv",
+      "row_number": 17,
+      "record_id": "MNT-016",
+      "reasons": [
+        "missing required field 'machine_id'"
+      ]
+    },
+    {
+      "source": "incident_logs.csv",
+      "row_number": 14,
+      "record_id": "INC-013",
+      "reasons": [
+        "invalid calendar date '2026-02-30'"
+      ]
+    },
+    {
+      "source": "incident_logs.csv",
+      "row_number": 15,
+      "record_id": "INC-014",
+      "reasons": [
+        "missing required field 'machine_id'"
+      ]
+    },
+    {
+      "source": "sensor_readings.csv",
+      "row_number": 28,
+      "record_id": "SR-027",
+      "reasons": [
+        "invalid calendar date '2026-13-05'"
+      ]
+    },
+    {
+      "source": "sensor_readings.csv",
+      "row_number": 29,
+      "record_id": "SR-028",
+      "reasons": [
+        "missing required field 'machine_id'"
+      ]
+    },
+    {
+      "source": "sensor_readings.csv",
+      "row_number": 30,
+      "record_id": "SR-029",
+      "reasons": [
+        "non-numeric sensor value 'high' for metric 'vibration'"
+      ]
+    },
+    {
+      "source": "sensor_readings.csv",
+      "row_number": 31,
+      "record_id": "SR-030",
+      "reasons": [
+        "sensor value 950.0 C outside plausible range 0.0-250.0 C for temperature"
+      ]
+    },
+    {
+      "source": "sensor_readings.csv",
+      "row_number": 32,
+      "record_id": "SR-031",
+      "reasons": [
+        "unit 'bar' does not match metric 'temperature' (expected 'C')"
+      ]
+    }
+  ],
+  "normalization": {
+    "csv_fields_changed": 4,
+    "pdf_pages_normalized": 1,
+    "examples": [
+      {
+        "source": "maintenance_records.csv",
+        "row_number": 2,
+        "field": "activity",
+        "before": "  Spindle\u00a0bearing   inspection during planned downtime  ",
+        "after": "Spindle bearing inspection during planned downtime"
+      },
+      {
+        "source": "maintenance_records.csv",
+        "row_number": 3,
+        "field": "findings",
+        "before": "Vibration  measured at 8.4 mm/s on the pump housing;  worn pump coupling spider and two loose anchor bolts found; bearing noise still audible after coupling replacement",
+        "after": "Vibration measured at 8.4 mm/s on the pump housing; worn pump coupling spider and two loose anchor bolts found; bearing noise still audible after coupling replacement"
+      },
+      {
+        "source": "maintenance_records.csv",
+        "row_number": 5,
+        "field": "activity",
+        "before": "  Resolved   high\tdischarge\u0000temperature on COMP-04 air compressor ",
+        "after": "Resolved high discharge temperature on COMP-04 air compressor"
+      },
+      {
+        "source": "incident_logs.csv",
+        "row_number": 4,
+        "field": "description",
+        "before": "  Air compressor COMP-04 raised  a high discharge temperature alarm at 116 C; the unit shut down automatically. ",
+        "after": "Air compressor COMP-04 raised a high discharge temperature alarm at 116 C; the unit shut down automatically."
+      }
+    ]
+  },
+  "post_cleaning_checks": {
+    "rows_balance_ok": true,
+    "required_metadata_complete": true,
+    "dates_valid": true,
+    "chunk_ids_unique": true,
+    "content_non_empty": true,
+    "data_origin_labelled": true,
+    "min_chunk_chars": 342,
+    "max_chunk_chars": 999
+  },
+  "metadata_verification": {
+    "csv_records": 54,
+    "sqlite_records": 54,
+    "counts_match": true,
+    "chunk_ids_match": true,
+    "content_and_fields_match": true,
+    "required_indexes_present": {
+      "source": true,
+      "category": true,
+      "machine_id": true
+    },
+    "sqlite_integrity_check": "ok",
+    "verified": true
+  }
+}

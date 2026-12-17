@@ -1,0 +1,4 @@
+# Development/test dependencies for FactoryPulse V0.4.
+# Runtime dependencies are pinned in requirements.txt and are installed via the -r line below.
+-r requirements.txt
+pytest==9.2.0

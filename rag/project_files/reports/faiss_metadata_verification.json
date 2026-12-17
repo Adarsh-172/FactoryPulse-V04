@@ -1,0 +1,82 @@
+{
+  "generated_by": "ingest.py",
+  "vectorstore_dir": "vectorstore",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "faiss_index_total_vectors": 54,
+  "faiss_dimension": 384,
+  "docstore_documents": 54,
+  "expected_chunks": 54,
+  "counts_match": true,
+  "document_metadata_fields": [
+    "doc_id",
+    "chunk_id",
+    "source",
+    "date",
+    "category",
+    "machine_id",
+    "data_origin",
+    "page",
+    "chunk_index"
+  ],
+  "required_metadata_fields": [
+    "doc_id",
+    "chunk_id",
+    "source",
+    "date",
+    "category",
+    "machine_id",
+    "data_origin"
+  ],
+  "missing_metadata": [],
+  "all_documents_have_required_metadata": true,
+  "chunk_ids_match": true,
+  "content_matches": true,
+  "metadata_matches": true,
+  "metadata_mismatches": [],
+  "chunks_by_source": {
+    "FactoryPulse public client knowledge.pdf": 2,
+    "incident_logs.csv": 12,
+    "maintenance_records.csv": 14,
+    "sensor_readings.csv": 26
+  },
+  "chunks_by_data_origin": {
+    "original_pdf": 2,
+    "synthetic_demo": 52
+  },
+  "sample_retrieval": {
+    "query": "What was the abnormal vibration reading on the PRESS-01 hydraulic press?",
+    "top_3": [
+      {
+        "rank": 1,
+        "chunk_id": "INC-002-C01",
+        "source": "incident_logs.csv",
+        "category": "vibration_incident",
+        "machine_id": "PRESS-01",
+        "date": "2026-09-29",
+        "data_origin": "synthetic_demo",
+        "distance": 0.508207
+      },
+      {
+        "rank": 2,
+        "chunk_id": "SR-003-C01",
+        "source": "sensor_readings.csv",
+        "category": "vibration_reading",
+        "machine_id": "PRESS-01",
+        "date": "2026-10-05",
+        "data_origin": "synthetic_demo",
+        "distance": 0.517389
+      },
+      {
+        "rank": 3,
+        "chunk_id": "MNT-002-C01",
+        "source": "maintenance_records.csv",
+        "category": "vibration_maintenance",
+        "machine_id": "PRESS-01",
+        "date": "2026-09-22",
+        "data_origin": "synthetic_demo",
+        "distance": 0.555896
+      }
+    ]
+  },
+  "verified": true
+}

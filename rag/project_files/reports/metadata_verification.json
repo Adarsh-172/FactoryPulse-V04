@@ -1,0 +1,99 @@
+{
+  "generated_by": "metadata_store.py",
+  "csv_path": "data/processed/rag_documents.csv",
+  "sqlite_path": "data/processed/rag_metadata.sqlite",
+  "schema_path": "database_schema.sql",
+  "csv_records": 54,
+  "sqlite_records": 54,
+  "counts_match": true,
+  "chunk_ids_match": true,
+  "content_and_fields_match": true,
+  "missing_in_sqlite": [],
+  "missing_in_csv": [],
+  "field_mismatches": [],
+  "required_columns_present": true,
+  "table_columns": [
+    "doc_id",
+    "chunk_id",
+    "source",
+    "date",
+    "category",
+    "machine_id",
+    "content",
+    "data_origin",
+    "page",
+    "chunk_index"
+  ],
+  "required_indexes_present": {
+    "source": true,
+    "category": true,
+    "machine_id": true
+  },
+  "indexes": {
+    "idx_rag_metadata_data_origin": {
+      "columns": [
+        "data_origin"
+      ],
+      "unique": false
+    },
+    "idx_rag_metadata_doc_id": {
+      "columns": [
+        "doc_id"
+      ],
+      "unique": false
+    },
+    "idx_rag_metadata_machine_id": {
+      "columns": [
+        "machine_id"
+      ],
+      "unique": false
+    },
+    "idx_rag_metadata_category": {
+      "columns": [
+        "category"
+      ],
+      "unique": false
+    },
+    "idx_rag_metadata_source": {
+      "columns": [
+        "source"
+      ],
+      "unique": false
+    },
+    "sqlite_autoindex_rag_metadata_1": {
+      "columns": [
+        "chunk_id"
+      ],
+      "unique": true
+    }
+  },
+  "sqlite_integrity_check": "ok",
+  "by_source": {
+    "FactoryPulse public client knowledge.pdf": 2,
+    "incident_logs.csv": 12,
+    "maintenance_records.csv": 14,
+    "sensor_readings.csv": 26
+  },
+  "by_data_origin": {
+    "original_pdf": 2,
+    "synthetic_demo": 52
+  },
+  "by_category": {
+    "bearing_maintenance": 6,
+    "cooling_incident": 1,
+    "cooling_maintenance": 3,
+    "mechanical_incident": 1,
+    "overheating_incident": 4,
+    "overheating_maintenance": 1,
+    "pressure_incident": 2,
+    "pressure_maintenance": 2,
+    "pressure_reading": 7,
+    "product_knowledge": 2,
+    "temperature_reading": 11,
+    "vibration_incident": 4,
+    "vibration_maintenance": 2,
+    "vibration_reading": 8
+  },
+  "verified": true,
+  "build": null
+}

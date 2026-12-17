@@ -1,0 +1,13 @@
+{
+  "description": "SHA-256 hashes of the read-only raw source files and the untouched original single-PDF baseline index. Tests verify these never change.",
+  "raw_files": {
+    "data/FactoryPulse public client knowledge.pdf": "090c2dea74e2d959fd1d657929b8e79f333fd62452e5170952ef9530f765eda5",
+    "data/maintenance_records.csv": "9fbeaa906e95b5f5db12f55aa86ee27997d64fd832928692bd54866bdeccdf93",
+    "data/incident_logs.csv": "29f0b0dc44e14f474235b2bcb35b9210eb496791b2d0622ef7e53af81d659efb",
+    "data/sensor_readings.csv": "dccae2ffb9eb7c29795186b14ef3e095bfc5fcf27d1eab798c6898a5c04ab00e"
+  },
+  "baseline_files": {
+    "baseline/vectorstore_pdf_only/index.faiss": "e170a24a4bf372b56d5433679b17001adf3dd5acf137710bc7c1da082eeaf5f7",
+    "baseline/vectorstore_pdf_only/index.pkl": "036813dd8d92d956b55239790d8341d3fd8c928a7365360f6d19d309eab96c58"
+  }
+}

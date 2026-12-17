@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FactoryPulse Assistant</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #19384a;
+      background: linear-gradient(135deg, #e7f1fb, #edf8f3);
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .chat {
+      width: min(850px, 100%);
+      height: min(790px, calc(100dvh - 40px));
+      background: white;
+      border: 1px solid #dce7ee;
+      border-radius: 24px;
+      box-shadow: 0 20px 65px #284e7118;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid #e6edf2;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #287ca5, #148578);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+
+    h1 { margin: 0; font-size: 20px; }
+    header p { margin: 5px 0 0; color: #6b8190; font-size: 13px; }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 14px 17px;
+      border-radius: 18px;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .assistant {
+      align-self: flex-start;
+      background: #f0f5f9;
+      border-bottom-left-radius: 5px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #167c75;
+      color: white;
+      border-bottom-right-radius: 5px;
+    }
+
+    .error {
+      background: #fff1f0;
+      color: #a33333;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 24px 16px;
+    }
+
+    .suggestions button {
+      background: #f6fafc;
+      color: #396276;
+      border: 1px solid #dce7ee;
+      border-radius: 20px;
+      padding: 9px 13px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      padding: 18px 24px;
+      border-top: 1px solid #e6edf2;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #d5e3eb;
+      border-radius: 12px;
+      font: inherit;
+      background: #f8fbfd;
+    }
+
+    input:focus {
+      outline: 3px solid #c8e7e3;
+      border-color: #168578;
+    }
+
+    #send {
+      border: 0;
+      border-radius: 12px;
+      background: #167c75;
+      color: white;
+      padding: 0 23px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .55; cursor: wait; }
+    button:focus-visible { outline: 3px solid #7ab7cc; outline-offset: 3px; }
+
+    footer {
+      padding: 0 24px 15px;
+      font-size: 11px;
+      color: #78909c;
+      text-align: center;
+    }
+
+    @media (max-width: 550px) {
+      body { padding: 0; }
+      .chat { height: 100dvh; border-radius: 0; }
+      #messages { padding: 16px; }
+      .message { max-width: 92%; }
+      form { padding: 14px; }
+      .suggestions { padding: 0 16px 12px; }
+    }
+    :root { color-scheme: light; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef3f7; isolation: isolate; }
+    body::before, body::after { content: ''; position: fixed; width: 55vmax; height: 55vmax; border-radius: 50%; z-index: -1; pointer-events: none; filter: blur(65px); opacity: .28; animation: drift 18s ease-in-out infinite alternate; }
+    body::before { background: #92dbce; top: -30vmax; right: -12vmax; }
+    body::after { background: #a8bffa; bottom: -35vmax; left: -15vmax; animation-delay: -9s; }
+    .chat { width: min(960px, 100%); background: #ffffffed; box-shadow: 0 30px 90px #17334717, 0 2px 8px #17334706; animation: arrive .65s ease-out both; }
+    header { padding: 24px 30px; background: #ffffffb8; }
+    .logo { box-shadow: 0 6px 18px #167c7528; position: relative; overflow: hidden; }
+    .logo::after { content: ''; position: absolute; inset: -50%; background: linear-gradient(110deg, transparent 40%, #ffffff45 50%, transparent 60%); transform: translateX(-100%); animation: sheen 7s ease-in-out infinite; }
+    .status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5c7382; white-space: nowrap; }
+    .status-dot { width: 7px; height: 7px; background: #198b78; border-radius: 50%; }
+    #messages { padding: 28px 30px; scrollbar-width: thin; scrollbar-color: #c7d8e1 transparent; }
+    .welcome { margin: auto 0 22px; animation: arrive .8s .1s ease-out both; }
+    .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #168578; }
+    .welcome h2 { font-size: clamp(26px, 4vw, 38px); line-height: 1.2; letter-spacing: -1.2px; margin: 12px 0; color: #173647; }
+    .welcome h2 span { color: #168578; }
+    .welcome p { font-size: 14px; color: #708592; margin: 0; line-height: 1.7; }
+    .message { flex-shrink: 0; animation: message-in .32s ease-out both; }
+    .assistant { border: 1px solid #e6edf2; background: #f5f8fb; }
+    .user { background: linear-gradient(135deg, #187e79, #116a6e); box-shadow: 0 4px 12px #116a6e12; }
+    .error { background: #fff1f0; border-color: #f3d5d2; }
+    .suggestions { padding: 0 30px 18px; }
+    button { transition: transform .2s, box-shadow .2s, background .2s, border-color .2s; }
+    .suggestions button { border-radius: 12px; background: white; padding: 11px 15px; }
+    .suggestions button::after { content: ' ↗'; margin-left: 12px; color: #168578; }
+    .suggestions button:hover:not(:disabled) { transform: translateY(-3px); border-color: #7bbdb1; background: #f0faf6; box-shadow: 0 5px 14px #19384a0b; }
+    form { margin: 0 24px 12px; padding: 7px; border: 1px solid #dce7ee; border-radius: 16px; background: white; transition: box-shadow .25s, border-color .25s; }
+    form:focus-within { border-color: #68b3a6; box-shadow: 0 0 0 4px #1685780c; }
+    input { background: transparent; border: 0; padding: 13px; font-size: 14px; }
+    input:focus { outline: none; }
+    #send { background: #167c75; min-height: 44px; }
+    #send:hover:not(:disabled) { transform: translateY(-1px); background: #116960; box-shadow: 0 4px 12px #167c7530; }
+    #send:active:not(:disabled) { transform: scale(.96); }
+    .typing { display: flex; align-items: center; gap: 5px; min-height: 48px; }
+    .typing span { width: 6px; height: 6px; border-radius: 50%; background: #5a928e; animation: bounce 1.2s ease-in-out infinite; }
+    .typing span:nth-child(2) { animation-delay: .15s; }
+    .typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes message-in { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes drift { to { transform: translate(7vw, 5vh); } }
+    @keyframes sheen { 0%, 75% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+    @media (max-width: 550px) { header { padding: 18px 16px; } h1 { font-size: 17px; } header p { font-size: 11px; } .status { font-size: 0; gap: 0; } #messages { padding: 20px 16px; } .suggestions { padding: 0 16px 14px; } form { margin: 0 12px 12px; } .welcome { margin-bottom: 12px; } }
+    .mechanical-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; color: #348b87; }
+    .blueprint { position: absolute; inset: 0; opacity: .14; background-image: linear-gradient(#60938c30 1px, transparent 1px), linear-gradient(90deg, #60938c30 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(90deg, black, transparent 35%, transparent 65%, black); }
+    .gear { fill: none; stroke: currentColor; transform-origin: center; animation: gear-turn 32s linear infinite; }
+    .gear-large { position: absolute; width: 310px; height: 310px; top: 9%; left: -120px; opacity: .19; }
+    .gear-small { position: absolute; width: 190px; height: 190px; top: calc(9% + 240px); left: -56px; opacity: .15; animation-direction: reverse; animation-duration: 20s; }
+    .gear-right { position: absolute; width: 240px; height: 240px; right: -90px; bottom: 15%; opacity: .16; animation-direction: reverse; }
+    .factory-line { position: absolute; bottom: 18px; left: 0; width: 100%; height: 90px; opacity: .2; }
+    .belt { stroke-dasharray: 5 7; animation: belt-run 1.4s linear infinite; }
+    .parcel { animation: parcel-travel 16s linear infinite; }
+    .parcel-two { animation-delay: -5.3s; }
+    .parcel-three { animation-delay: -10.6s; }
+    .machine-arm { transform-origin: 1270px 61px; animation: arm-work 5s ease-in-out infinite; }
+    .chat { position: relative; }
+    header { position: relative; }
+    header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent 0%, #36b5a5 45%, transparent 70%); background-size: 220% 100%; animation: signal-flow 7s linear infinite; opacity: .45; }
+    .header-gear { width: 19px; height: 19px; color: #168578; animation-duration: 18s; }
+    .motion-toggle { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #dce7ee; border-radius: 9px; background: white; color: #47716f; margin-left: 10px; cursor: pointer; font-size: 13px; }
+    .motion-toggle:hover { background: #eaf6f2; }
+    .welcome-machine { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; color: #168578; }
+    .welcome-machine .gear { width: 30px; height: 30px; animation-duration: 12s; }
+    .welcome-machine .gear + .gear { margin-left: -13px; margin-top: 20px; width: 22px; height: 22px; animation-direction: reverse; animation-duration: 9s; }
+    .machine-track { width: 80px; height: 3px; margin-left: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, #168578 0 8px, #dcefe9 8px 16px); background-size: 32px 100%; animation: track-run 1.5s linear infinite; }
+    .processing .header-gear, .processing .gear-large, .processing .gear-small, .processing .gear-right { animation-duration: 5s; }
+    .processing #send::after { content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 9px; border: 2px solid #ffffff60; border-top-color: white; border-radius: 50%; vertical-align: middle; animation: gear-turn .8s linear infinite; }
+    @keyframes gear-turn { to { transform: rotate(360deg); } }
+    @keyframes belt-run { to { stroke-dashoffset: -24; } }
+    @keyframes track-run { to { background-position: 32px 0; } }
+    @keyframes parcel-travel { from { transform: translateX(-60px); } to { transform: translateX(1660px); } }
+    @keyframes arm-work { 0%, 100% { transform: rotate(-12deg); } 45%, 60% { transform: rotate(16deg); } }
+    @keyframes signal-flow { to { background-position: -220% 0; } }
+    .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+    @media (max-width: 550px) { .header-gear { display: none; } .motion-toggle { flex-shrink: 0; margin-left: 4px; } .welcome-machine { margin-bottom: 8px; } .mechanical-scene { display: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+    <defs>
+      <symbol id="cog" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="44" stroke-width="16" stroke-dasharray="9.2 13.84" />
+        <circle cx="60" cy="60" r="35" stroke-width="10" />
+        <circle cx="60" cy="60" r="13" stroke-width="7" />
+        <path d="M60 29v15m0 32v15M29 60h15m32 0h15" stroke-width="7" />
+      </symbol>
+    </defs>
+  </svg>
+  <div class="mechanical-scene" aria-hidden="true">
+    <div class="blueprint"></div>
+    <svg class="gear gear-large" viewBox="0 0 120 120"><use href="#cog" /></svg>
+    <svg class="gear gear-small" viewBox="0 0 120 120"><use href="#cog" /></svg>
+    <svg class="gear gear-right" viewBox="0 0 120 120"><use href="#cog" /></svg>
+    <svg class="factory-line" viewBox="0 0 1600 90" preserveAspectRatio="xMidYMax slice" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="-20" y="62" width="1640" height="17" rx="8" />
+      <path class="belt" d="M0 70h1600" />
+      <path d="M90 79v11m310-11v11m310-11v11m310-11v11m310-11v11" />
+      <g class="parcel"><rect x="0" y="35" width="35" height="26" rx="3" /><path d="M12 35v9h11v-9" /></g>
+      <g class="parcel parcel-two"><rect x="0" y="35" width="35" height="26" rx="3" /><path d="M12 35v9h11v-9" /></g>
+      <g class="parcel parcel-three"><rect x="0" y="35" width="35" height="26" rx="3" /><path d="M12 35v9h11v-9" /></g>
+      <g class="machine-arm"><path d="M1270 61l-22-25 25-22 20 10" stroke-width="6" stroke-linecap="round" /><circle cx="1248" cy="36" r="6" fill="#eef3f7" /><path d="M1290 19l10 5-4 9" /></g>
+      <path d="M1255 62h30" stroke-width="5" />
+    </svg>
+  </div>
+  <main class="chat">
+    <header>
+      <div class="logo" aria-hidden="true">FP</div>
+      <div>
+        <h1>FactoryPulse Assistant</h1>
+        <p>Your guide to smarter factory operations</p>
+      </div>
+      <div class="status"><span class="status-dot" aria-hidden="true"></span>FactoryPulse AI</div>
+      <svg class="gear header-gear" viewBox="0 0 120 120" aria-hidden="true"><use href="#cog" /></svg>
+      <button class="motion-toggle" id="motionToggle" type="button" aria-label="Pause decorative animations" aria-pressed="false" title="Pause animations">Ⅱ</button>
+    </header>
+
+    <section id="messages" role="log"
+      aria-label="Conversation" aria-live="polite">
+      <div class="welcome">
+        <div class="welcome-machine" aria-hidden="true"><svg class="gear" viewBox="0 0 120 120"><use href="#cog" /></svg><svg class="gear" viewBox="0 0 120 120"><use href="#cog" /></svg><div class="machine-track"></div></div>
+        <div class="eyebrow">YOUR OPERATIONS, SIMPLIFIED</div>
+        <h2>A smarter factory.<br><span>Starts with a conversation.</span></h2>
+        <p>Explore FactoryPulse, understand your dashboards,<br>and get clear answers in seconds.</p>
+      </div>
+      <div class="message assistant">Hi! What would you like to know about FactoryPulse?</div>
+    </section>
+
+    <div class="suggestions" aria-label="Suggested questions">
+      <button type="button" data-question="What is FactoryPulse?">
+        About FactoryPulse
+      </button>
+      <button type="button" data-question="What do the dashboards show?">
+        Explore dashboards
+      </button>
+      <button type="button" data-question="How does maintenance work?">
+        Maintenance
+      </button>
+    </div>
+
+    <form id="chatForm">
+      <input id="question" type="text"
+        aria-label="Your message"
+        placeholder="Ask about FactoryPulse..."
+        autocomplete="off" maxlength="1000" required>
+      <button id="send" type="submit">Send →</button>
+    </form>
+
+    <footer>
+      Public product information · Do not enter passwords or private details
+    </footer>
+  </main>
+
+  <script>
+    // Serve this HTML from your Python web server.
+    // Change this URL only if your backend uses a different address.
+    const CHAT_ENDPOINT = "/chat";
+
+    const form = document.querySelector("#chatForm");
+    const input = document.querySelector("#question");
+    const messages = document.querySelector("#messages");
+    const sendButton = document.querySelector("#send");
+    const suggestions = document.querySelectorAll("[data-question]");
+    let busy = false;
+    const motionToggle = document.querySelector('#motionToggle');
+    motionToggle.addEventListener('click', () => {
+      const paused = document.body.classList.toggle('motion-paused');
+      motionToggle.setAttribute('aria-pressed', String(paused));
+      motionToggle.setAttribute('aria-label', paused ? 'Resume decorative animations' : 'Pause decorative animations');
+      motionToggle.title = paused ? 'Resume animations' : 'Pause animations';
+      motionToggle.textContent = paused ? '▶' : 'Ⅱ';
+    });
+
+    function addMessage(text, type) {
+      const element = document.createElement("div");
+      element.className = `message ${type}`;
+
+      // Render replies as plain text, not executable HTML.
+      element.textContent = text;
+      messages.appendChild(element);
+      messages.scrollTop = messages.scrollHeight;
+      return element;
+    }
+
+    async function sendMessage(question) {
+      question = question.trim();
+      if (!question || busy) return;
+
+      busy = true;
+      document.body.classList.add('processing');
+      sendButton.disabled = true;
+      suggestions.forEach(button => button.disabled = true);
+
+      addMessage(question, "user");
+      input.value = "";
+
+      document.querySelector('.welcome')?.remove();
+      const reply = addMessage("", "assistant typing");
+      reply.setAttribute("aria-label", "Preparing your answer");
+      reply.setAttribute("aria-busy", "true");
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement("span");
+        dot.setAttribute("aria-hidden", "true");
+        reply.appendChild(dot);
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45000);
+
+      try {
+        const response = await fetch(CHAT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: question }),
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("Chat service unavailable");
+        }
+
+        const data = await response.json();
+
+        if (typeof data.answer !== "string" || !data.answer.trim()) {
+          throw new Error("Invalid reply");
+        }
+
+        reply.classList.remove("typing");
+        reply.removeAttribute("aria-label");
+        reply.setAttribute("aria-busy", "false");
+        reply.textContent = data.answer;
+      } catch (error) {
+        reply.classList.add("error");
+        reply.textContent = error.name === "AbortError"
+          ? "The response took too long. Please try again."
+          : "I couldn't reach the chatbot. Check that your Python server is running and its /chat endpoint is available.";
+      } finally {
+        reply.classList.remove("typing");
+        reply.removeAttribute("aria-label");
+        reply.setAttribute("aria-busy", "false");
+        clearTimeout(timeout);
+        busy = false;
+        document.body.classList.remove('processing');
+        sendButton.disabled = false;
+        suggestions.forEach(button => button.disabled = false);
+        messages.scrollTop = messages.scrollHeight;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    suggestions.forEach(button => {
+      button.addEventListener("click", () => {
+        sendMessage(button.dataset.question);
+      });
+    });
+  </script>
+</body>
+</html>
