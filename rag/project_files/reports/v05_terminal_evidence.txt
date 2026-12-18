@@ -1,0 +1,32 @@
+FactoryPulse V0.5 - terminal evidence
+Generated: 2026-12-18T04:42:56+00:00
+Command: python run_v05_tests.py
+
+FactoryPulse V0.5 - Agent Tools + Logs test run
+Run ID:   20261218T044256Z-9f93b5
+Session:  v05-session-20261218T044256Z-9f93b5
+Metadata: C:\Users\deven\OneDrive\Desktop\tech\factorypulse-chatbot-main\rag\project_files\data\processed\rag_metadata.sqlite
+Log DB:   C:\Users\deven\OneDrive\Desktop\tech\factorypulse-chatbot-main\rag\project_files\data\processed\agent_action_logs.sqlite
+Mode:     Deterministic offline formatter (no GROQ_API_KEY configured)
+
+Test  Category                   Expected tool                  Actual tool                    Result
+--------------------------------------------------------------------------------------------------------------
+T01   Machine information        get_machine_details            get_machine_details            Pass
+T02   Incident history           get_incident_history           get_incident_history           Pass
+T03   Maintenance history        get_maintenance_history        get_maintenance_history        Pass
+T04   Factory summary            get_incident_summary           get_incident_summary           Pass
+T05   Missing / invalid record   get_machine_details            get_machine_details            Pass
+
+Total: 5 | Passed: 5 | Failed: 0 | Pass rate: 100.0%
+Tool calls: expected 5 | logged 5 | per-task sum 5 | consistent: True
+Action-log rows: 35 (workflow steps without tools: 30)
+Action-log SQLite integrity: ok
+Secret scan: clean
+
+
+Generated report files:
+  C:\Users\deven\OneDrive\Desktop\tech\factorypulse-chatbot-main\rag\project_files\reports\v05_test_results.csv
+  C:\Users\deven\OneDrive\Desktop\tech\factorypulse-chatbot-main\rag\project_files\reports\v05_test_results.json
+  C:\Users\deven\OneDrive\Desktop\tech\factorypulse-chatbot-main\rag\project_files\reports\v05_action_logs.csv
+  C:\Users\deven\OneDrive\Desktop\tech\factorypulse-chatbot-main\rag\project_files\reports\v05_agent_action_logs_schema.sql
+  C:\Users\deven\OneDrive\Desktop\tech\factorypulse-chatbot-main\rag\project_files\reports\V05_IMPLEMENTATION_REPORT.md

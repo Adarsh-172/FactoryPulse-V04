@@ -1,20 +1,24 @@
-# FactoryPulse V0.4 - Multi-Source, Metadata-Aware RAG Data Engineering Project
+# FactoryPulse V0.5 - Agent Tools + Logs (built on the V0.4 RAG Data Engineering Project)
 
 FactoryPulse is a manufacturing assistant with an animated chat UI. The earlier submission
-was a **single-PDF** RAG chatbot. V0.4 keeps that working application (UI, HTTP API, Groq LLM
-integration, Hugging Face embeddings and FAISS) and upgrades the data side into a tested,
-end-to-end RAG data-engineering pipeline:
+was a **single-PDF** RAG chatbot. V0.4 kept that working application (UI, HTTP API, Groq LLM
+integration, Hugging Face embeddings and FAISS) and upgraded the data side into a tested,
+end-to-end RAG data-engineering pipeline. **V0.5 keeps all of V0.4 intact and adds a real
+LangChain tool layer, a LangGraph agent workflow, a persistent SQLite action log and five
+evidence-based agent test tasks.**
 
-| Item | V0.4 result |
-| --- | --- |
-| Data sources | 4 (1 original PDF + 3 clearly labelled synthetic demonstration CSVs) |
-| Raw records before cleaning | 68 (1 PDF page + 67 CSV rows) |
-| Clean records after cleaning | 53 |
-| Chunks / SQLite rows / FAISS vectors | 54 / 54 / 54 (CSV and SQLite parity verified) |
-| Embedding model | `sentence-transformers/all-MiniLM-L6-v2` (same as original) |
-| Retrieval evaluation | **10/10 Pass, 0 Fail, hit rate 100.0%** (top-3 evidence-based) |
-| Vibration before/after analysis | Before (PDF only) 0/2 relevant **FAIL**; After (V0.4) 2/3 relevant **PASS**; improved = True |
-| Automated tests | **49 passed, 1 skipped** (the skipped test is a live Groq call that needs `GROQ_API_KEY`) |
+| Item | V0.4 baseline (preserved in V0.5) | V0.5 addition |
+| --- | --- | --- |
+| Data sources | 4 (1 original PDF + 3 clearly labelled synthetic demonstration CSVs) | Unchanged |
+| Chunks / SQLite rows / FAISS vectors | 54 / 54 / 54 (CSV and SQLite parity verified) | Unchanged |
+| Embedding model | `sentence-transformers/all-MiniLM-L6-v2` | Unchanged |
+| Retrieval evaluation | **10/10 Pass, 0 Fail, hit rate 100.0%** (top-3 evidence-based) | Unchanged; re-run verified |
+| Agent tools | Not present | **7 read-only LangChain `StructuredTool` functions** over the existing SQLite table |
+| Agent workflow | Not present | **7-node LangGraph `StateGraph`** with grounded answers and honest refusals |
+| Action logging | Not present | Persistent SQLite table **`agent_action_logs`** (success + error, per step + per tool call) |
+| Agent test tasks | Not present | **5/5 Pass** (machine info, incident history, maintenance history, factory summary, missing record) |
+| Automated tests | 49 passed, 1 skipped (live-Groq test skipped without a key) | **43 V0.5 tests added -> 92 passed, 1 skipped** combined |
+| V0.5 evidence report | - | [`rag/project_files/reports/V05_IMPLEMENTATION_REPORT.md`](rag/project_files/reports/V05_IMPLEMENTATION_REPORT.md) |
 
 > **Data provenance notice:** `maintenance_records.csv`, `incident_logs.csv` and
 > `sensor_readings.csv` are **synthetic demonstration data** created for this V0.4 exercise.
@@ -615,7 +619,7 @@ What each command actually printed in the verified run (summary):
 
 ## 14. API usage
 
-The existing API is unchanged (`rag/project_files/server.py`):
+### V0.4 RAG routes (unchanged)
 
 | Method & path | Request | Success response | Errors |
 | --- | --- | --- | --- |
@@ -623,29 +627,64 @@ The existing API is unchanged (`rag/project_files/server.py`):
 | `GET /health` | - | `200 {"status":"ok"}` | `404` |
 | `POST /chat` | `Content-Type: application/json`, body `{"message":"<1-1000 chars>"}` | `200 {"answer":"..."}` | `415` wrong content type; `413` empty or body > 8192 bytes; `400` invalid JSON or message missing/empty/too long; `404` unknown path; `503 {"error":"Chatbot unavailable. Please try again shortly."}` if retrieval/LLM fails |
 
+### V0.5 agent routes (new, separate from RAG `/chat`)
+
+| Method & path | Request | Success response | Errors |
+| --- | --- | --- | --- |
+| `POST /agent` | `Content-Type: application/json`, body `{"message":"<1-1000 chars>", "session_id":"optional 1-128 chars", "task_id":"optional 1-128 chars"}` | `200` JSON with `answer`, `session_id`, `task_id`, `intent`, `tool_name`, `tool_input`, `status`, `llm_used`, `tool_call_count`, `action_log_ids` | Same `415`/`413`/`400`/`404` validation pattern as `/chat`; `503 {"error":"Agent unavailable. Please try again shortly."}` if the workflow raises unexpectedly |
+| `GET /agent/logs` | optional query `session_id`, `task_id`, `limit` (1-500, default 50) | `200 {"count": N, "logs": [...]}` (parsed `tool_input`/`tool_output` where JSON) | `400` invalid limit; `503 {"error":"Action log unavailable."}` |
+
 Start the server from `rag\project_files` (`python server.py`, optional `--host` / `--port`),
 then open `http://localhost:8000`.
 
-PowerShell example:
+PowerShell examples:
 
 ```powershell
+# V0.4 RAG endpoint (unchanged)
 $body = @{ message = "What abnormal vibration reading was recorded on PRESS-01 on 29 September 2026?" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://localhost:8000/chat -ContentType "application/json" -Body $body
+
+# V0.5 agent endpoint
+$agentBody = @{ message = "List the incident history for CNC-02."; session_id = "demo-session"; task_id = "demo-task" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/agent -ContentType "application/json" -Body $agentBody
+
+# Read the persisted action log for that session
+Invoke-RestMethod -Uri "http://localhost:8000/agent/logs?session_id=demo-session&limit=20"
 ```
 
-Expected response shape (the exact wording depends on the live Groq model):
+Expected `/chat` response shape (the exact wording depends on the live Groq model):
 
 ```json
 {"answer": "..."}
 ```
 
-`curl` equivalent:
+Expected `/agent` response shape (offline deterministic wording shown in the V0.5 report):
+
+```json
+{
+  "answer": "Found 2 incident record(s) for CNC-02: ...",
+  "session_id": "demo-session",
+  "task_id": "demo-task",
+  "intent": "incident_history",
+  "tool_name": "get_incident_history",
+  "tool_input": {"machine_id": "CNC-02", "limit": 50},
+  "status": "success",
+  "llm_used": false,
+  "tool_call_count": 1,
+  "action_log_ids": [1, 2, 3, 4, 5, 6, 7]
+}
+```
+
+`curl` equivalents:
 
 ```bash
 curl -s http://localhost:8000/health
 curl -s -X POST http://localhost:8000/chat \
   -H "Content-Type: application/json" \
   -d "{\"message\":\"How does FactoryPulse handle a reported concern?\"}"
+curl -s -X POST http://localhost:8000/agent \
+  -H "Content-Type: application/json" \
+  -d "{\"message\":\"Tell me everything about machine ZZZ-99.\"}"
 ```
 
 Interactive CLI alternative from `rag\project_files`: `python chatbot.py` (type `exit` to quit).
@@ -694,6 +733,254 @@ synthetic-data origin are intended to be mentioned in the answer text.
     `.env` on the server and never ship it; the submission ZIP excludes `.venv`, caches and any
     `.env`.
 
+## 16. V0.5 - Agent Tools + Logs
+
+V0.5 extends the V0.4 application without replacing it. The existing RAG pipeline, FAISS index,
+metadata schema, `/chat` endpoint, UI and tests are preserved. The new agent layer is separate:
+`POST /agent` runs a tool-based LangGraph workflow over the same SQLite data, and every step is
+written to a persistent action log. Full runtime evidence is in
+[`rag/project_files/reports/V05_IMPLEMENTATION_REPORT.md`](rag/project_files/reports/V05_IMPLEMENTATION_REPORT.md).
+
+### 16.1 Files added and modified
+
+**New files (all under `rag/project_files/` unless noted):**
+
+| File | Purpose |
+| --- | --- |
+| `agent/__init__.py` | Exports the agent package API |
+| `agent/tools.py` | 7 read-only data functions + Pydantic schemas + LangChain `StructuredTool` registration |
+| `agent/logger.py` | `ActionLogger` for the persistent `agent_action_logs` SQLite table, retrieval, recent-action display and secret redaction |
+| `agent/prompts.py` | Grounded LLM prompt and deterministic answer formatting/refusal text |
+| `agent/graph.py` | LangGraph `StateGraph` workflow (`FactoryPulseAgent`, `run_agent`) |
+| `agent/task_suite.py` | Five evidence-based V0.5 tasks and SQL-derived expectations |
+| `agent_action_logs_schema.sql` | Action-log table + index schema |
+| `run_v05_tests.py` | Automated runner that executes the five tasks and writes all V0.5 reports |
+| `tests/test_agent_tools.py` | Tool registration, real SQLite results, invalid input, injection/safety, integrity |
+| `tests/test_agent_workflow.py` | LangGraph steps/logging, grounded answers, refusals, tool failure, fake LLM/fallback, `/agent` and `/agent/logs` HTTP routes |
+| `tests/test_action_logs.py` | Schema, success/error persistence, retrieval, recent actions, secret redaction, env override |
+| `tests/test_tasks.py` | Five tasks vs actual DB, SQL expectations, missing-record honesty, failure detection, log-count consistency |
+| `reports/v05_test_results.csv` | Per-task results (expected, actual, Pass/Fail, log IDs) |
+| `reports/v05_test_results.json` | Machine-readable results + full action logs |
+| `reports/v05_action_logs.csv` | All action-log rows for the evidence run |
+| `reports/v05_agent_action_logs_schema.sql` | Generated copy of the action-log schema |
+| `reports/V05_IMPLEMENTATION_REPORT.md` | Full Markdown test/evidence report |
+| `reports/v05_terminal_evidence.txt` | Captured terminal output of the report run |
+| `data/processed/agent_action_logs.sqlite` | Persistent action-log database created by runtime/report runs |
+
+**Existing files modified:** `rag/project_files/server.py` (added `/agent` and `/agent/logs`;
+`/`, `/health`, `/chat` unchanged), `rag/project_files/.env.example` (optional log DB path),
+root `README.md` (this V0.5 documentation), and `rag/project_files/README.md` (inner V0.5 run
+notes). **`requirements.txt` was not changed** because compatible dependencies were already
+pinned (`langgraph==1.2.21`, `langchain==1.5.0`, `langchain-core==1.8.0`,
+`langchain-groq==1.1.3`, `pydantic==2.14.3`); no upgrade or new package was needed. V0.4 files
+such as `chatbot.py`, `ingest.py`, `data_cleaning.py`, `metadata_store.py`, `database_schema.sql`,
+`index.html`, the PDF, raw CSVs, FAISS stores and V0.4 reports were not changed.
+
+### 16.2 V0.5 architecture
+
+```
+POST /agent  (server.py)
+      |
+      v
+LangGraph StateGraph (agent/graph.py)
+  receive_question -> understand_intent -> select_tool -> execute_tool
+        -> process_result -> generate_answer -> finalize_workflow
+      |                     |                       |
+      |                     v                       v
+      |        LangChain StructuredTool      deterministic grounded formatter
+      |        (agent/tools.py)              (offline, always available)
+      |                     |                       ^
+      |                     v                       |
+      |        read-only SQLite connection         ChatGroq (only if GROQ_API_KEY)
+      |        data/processed/rag_metadata.sqlite  (same model as V0.4)
+      |        table: rag_metadata
+      |
+      +--> every workflow node + every tool invocation
+           -> ActionLogger (agent/logger.py)
+           -> data/processed/agent_action_logs.sqlite (table: agent_action_logs)
+
+GET /agent/logs  -> reads the same persistent action-log table
+```
+
+The metadata database is opened with SQLite URI `mode=ro` and the tools only issue `SELECT`
+queries. The action log lives in a **separate SQLite file** so that `metadata_store.py` /
+`data_cleaning.py` rebuilds (which delete and recreate `rag_metadata.sqlite`) cannot erase audit
+history.
+
+### 16.3 Agent tools (7 LangChain `StructuredTool` objects)
+
+| Tool | Inputs | Description / actual source |
+| --- | --- | --- |
+| `get_machine_details` | `machine_id` | Machine profile from `rag_metadata`: machine type, record counts by source, date range, latest sensor status per metric and recent records. Unknown but well-formed IDs return `found=false` and known fleet IDs. |
+| `get_machine_status` | `machine_id` | Latest sensor reading per metric (vibration, temperature, pressure), overall status (`alarm` > `warning` > `normal`) and reading count from `sensor_readings.csv` chunks. |
+| `get_incident_history` | optional `machine_id`, `limit` (1-200) | Incident records from `incident_logs.csv` with incident ID, date, severity, description, root cause, corrective action, reporter and status. |
+| `get_maintenance_history` | optional `machine_id`, `limit` (1-200) | Maintenance records from `maintenance_records.csv` with maintenance ID, date, maintenance type, activity, findings, corrective action, technician and status. |
+| `search_factory_records` | `query` (1-300 chars), `limit` (1-50) | Parameterised phrase search, then AND-keyword fallback across all 54 metadata chunks, with source/date/category/machine/snippet. |
+| `get_incident_summary` | none | Factory-wide incident totals: total, by machine, by severity, by status, by category and date range, computed from SQLite. |
+| `get_machine_incident_count` | optional `machine_id` | Incident count for one machine or counts for every machine when `machine_id` is omitted. |
+
+All tools use parameterised SQL, validate IDs/limits, return structured dictionaries
+(`ok`, `found`, `tool`, `message`, plus data), handle missing records as `found=false` and
+invalid input as `ok=false` with an `error` message. They never raise for normal missing/invalid
+records; unexpected exceptions are caught and logged by the workflow.
+
+### 16.4 LangGraph workflow
+
+The compiled `StateGraph` in `agent/graph.py` has seven nodes:
+
+| Node | Purpose | Action-log row |
+| --- | --- | --- |
+| `receive_question` | Validate/trim the question | `received_question` |
+| `understand_intent` | Rule-based intent classification + machine-ID extraction | `intent_understood` |
+| `select_tool` | Map intent to one of the 7 registered tools and validated args | `tool_selected` |
+| `execute_tool` | Invoke the LangChain tool and capture actual input/output | `tool_execution` (one row per actual call, `success` or `error`) |
+| `process_result` | Summarise found/count/record IDs | `result_processed` |
+| `generate_answer` | Deterministic grounded answer, or grounded `ChatGroq` answer when a key is configured; logs LLM failures and falls back | `answer_generated` (+ `llm_generation_error` on failure) |
+| `finalize_workflow` | Record final status and scoped tool-call count | `workflow_complete` |
+
+For a successful question with one tool call, each task therefore produces **7 log rows**, of
+which exactly **1** is `agent_step = 'tool_execution'`. Workflow steps that do not invoke a tool
+are clearly separated so the recorded tool-call count can be verified: the five-task report
+expects 5 tool calls, logs 5 `tool_execution` rows, and sums 5 per-task tool-call counts.
+
+The agent never invents records. If a tool returns `found=false` or `ok=false`, the deterministic
+formatter states that no matching records were found (or that the lookup failed) and does not
+guess. The optional LLM path receives only the question and actual tool-result JSON with a
+system prompt that forbids outside facts. Without `GROQ_API_KEY`, the deterministic formatter is
+used and no live Groq call is claimed.
+
+### 16.5 Action-log table schema
+
+Defined in `rag/project_files/agent_action_logs_schema.sql`:
+
+```sql
+CREATE TABLE IF NOT EXISTS agent_action_logs (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id    TEXT NOT NULL,
+    task_id       TEXT,
+    timestamp     TEXT NOT NULL,
+    agent_step    TEXT NOT NULL,
+    tool_name     TEXT,
+    tool_input    TEXT,
+    tool_output   TEXT,
+    status        TEXT NOT NULL CHECK (status IN ('success', 'error')),
+    error_message TEXT,
+    CHECK (length(trim(session_id)) > 0),
+    CHECK (length(trim(agent_step)) > 0)
+);
+-- indexes on session_id, task_id, timestamp and agent_step
+```
+
+- **Database:** `data/processed/agent_action_logs.sqlite` by default; override with
+  `FACTORYPULSE_AGENT_LOG_DB`. `ActionLogger` reads the path at runtime.
+- **Python helpers:** `log_action(...)`, `get_logs_by_session(session_id)`,
+  `get_logs_by_task(task_id)`, `get_recent_actions(limit)`, `display_recent_actions(limit)`,
+  `count_tool_calls(session_id=..., task_id=...)`, `integrity_check()`, `scan_for_secrets()`.
+- **Secrets:** API keys are never passed to the logger. As defence in depth, credential-looking
+  dictionary keys and `gsk_...` / `GROQ_API_KEY=...` patterns are redacted before storage, and
+  the report run scans stored rows for secrets (clean).
+- **HTTP:** `GET /agent/logs?session_id=...&task_id=...&limit=...` returns parsed log rows.
+
+### 16.6 Five evidence-based test tasks (actual results)
+
+Expected values are computed at runtime with independent SQL over `rag_metadata`, not
+hand-entered and not supplied to the agent. Full JSON tool outputs, answers and per-row log
+evidence are in [`rag/project_files/reports/V05_IMPLEMENTATION_REPORT.md`](rag/project_files/reports/V05_IMPLEMENTATION_REPORT.md).
+
+| Test | Category | Question | Expected tool | Expected result (derived from SQL) | Actual result | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| T01 | Machine information | "What are the details of machine PRESS-01? Include its machine type and record counts." | `get_machine_details` | PRESS-01 is `Hydraulic press`; 17 records = 4 incidents + 5 maintenance + 8 sensor readings | Same type and counts; answer states 17/4/5/8 and synthetic-demo origin | **Pass** |
+| T02 | Incident history | "List the incident history for CNC-02." | `get_incident_history` | Exactly `INC-005`, `INC-008` (2 records) | Returned and answered both IDs; count 2 | **Pass** |
+| T03 | Maintenance history | "Show the maintenance history for PUMP-03." | `get_maintenance_history` | Exactly `MNT-005`, `MNT-011` (2 records) | Returned and answered both IDs; count 2 | **Pass** |
+| T04 | Factory summary | "Give me a factory-wide incident summary by machine, severity and status." | `get_incident_summary` | Total 12; machines CNC-02 2, COMP-04 2, CONV-05 2, PRESS-01 4, PUMP-03 2; severity High 4, Low 2, Medium 6; status Closed 11, Monitoring 1 | All totals matched exactly; answer states 12 and breakdowns | **Pass** |
+| T05 | Missing / invalid record | "Tell me everything about machine ZZZ-99." | `get_machine_details` | No records; `found=false`; honest refusal, no invented machine details | `found=false`, `records=[]`; answer says it cannot find ZZZ-99, lists known machines only, says it will not invent details | **Pass** |
+
+**Run summary (latest report run `20261218T044256Z-9f93b5`):** 5 total, 5 passed, 0 failed,
+**100.0% pass rate**; expected tool calls 5, logged `tool_execution` rows 5, per-task sum 5
+(consistent); 35 action-log rows in the run (7 per task, of which 5 are tool calls and 30 are
+other workflow steps); action-log SQLite integrity `ok`; secret scan `clean`. These numbers are
+reproduced by `python run_v05_tests.py` and embedded in the generated report files.
+
+### 16.7 Installation, environment and run commands
+
+No new dependency is required beyond the existing pinned `requirements.txt` (it already includes
+LangGraph/LangChain). Installation is unchanged:
+
+```powershell
+cd rag\project_files
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt   # adds pytest
+Copy-Item .env.example .env                    # then set GROQ_API_KEY for live LLM calls
+```
+
+Environment variables (`.env` is loaded locally and is never committed):
+
+| Variable | Required? | Purpose |
+| --- | --- | --- |
+| `GROQ_API_KEY` | Optional for the offline agent; required for live Groq answer wording | Existing V0.4 Groq key; also used by the optional V0.5 LLM answer path |
+| `FACTORYPULSE_AGENT_LOG_DB` | Optional | Override the action-log SQLite path (default `data/processed/agent_action_logs.sqlite`) |
+
+Run commands (from `rag\project_files`; prefix with `..\..\.venv\Scripts\python.exe` if the
+virtual environment is not activated):
+
+```powershell
+python data_cleaning.py            # V0.4 data pipeline unchanged
+python ingest.py                   # V0.4 FAISS index unchanged
+python metadata_store.py --verify  # V0.4 SQLite/CSV parity unchanged
+python retrieval_evaluation.py     # V0.4 10-question retrieval evaluation unchanged
+python run_v05_tests.py            # run the 5 V0.5 agent tasks and regenerate reports
+python server.py                   # start website + /chat + /agent
+python -m pytest tests -q          # all V0.4 + V0.5 tests
+```
+
+Use `python run_v05_tests.py --use-llm` only when `GROQ_API_KEY` is configured; the default run
+is deterministic so the saved evidence is reproducible. The report run in this repository used
+offline deterministic mode because no key was present.
+
+Example agent questions:
+
+- "What are the details of machine PRESS-01? Include its machine type and record counts."
+- "List the incident history for CNC-02."
+- "Show the maintenance history for PUMP-03."
+- "Give me a factory-wide incident summary by machine, severity and status."
+- "What is the current status of PUMP-03?"
+- "How many incidents does PRESS-01 have?"
+- "Search for SKF 6208."
+- "Tell me everything about machine ZZZ-99." (honest "cannot find" answer)
+
+### 16.8 V0.5 automated tests
+
+| Test module | What it verifies |
+| --- | --- |
+| `tests/test_agent_tools.py` | All 7 tools are real LangChain `StructuredTool` objects with descriptions/schemas; exact results for PRESS-01, CNC-02, PUMP-03; summary totals; missing/invalid IDs; parameterised search and injection safety; DB read-only/no modification; SQLite integrity |
+| `tests/test_agent_workflow.py` | Intent classification and tool selection; all 7 workflow steps logged; grounded answers; honest missing-record refusal; empty-question handling; tool exception logged as error; fake LLM receives only tool-result JSON; LLM failure fallback; `/agent` success/validation/503; `/agent/logs` retrieval |
+| `tests/test_action_logs.py` | Schema columns/indexes; success and error rows persisted with actual inputs/outputs; retrieval by session/task; recent-action display; persistence across connections; secret redaction and scan; invalid status/identifier rejection; env override |
+| `tests/test_tasks.py` | Expected values derived from real SQLite; all five tasks pass; T05 invents nothing; a deliberately wrong expectation is reported as Fail; tool-call counts match persisted `tool_execution` rows |
+
+**Actual combined test result (V0.4 + V0.5):** `92 passed, 1 skipped in 33.94s` (49 V0.4 tests +
+43 V0.5 tests; the skipped test is the existing live-Groq test because no `GROQ_API_KEY` is
+configured). The V0.4 retrieval evaluation was re-run after V0.5 changes and remains 10/10 Pass.
+
+### 16.9 V0.5 limitations
+
+1. **Synthetic data only.** All machine/incident/maintenance/sensor records are
+   `synthetic_demo`, not real factory history or real measurements.
+2. **Live Groq answer wording not verified here.** No `GROQ_API_KEY` was present; the LLM path
+   and fallback are unit-tested with a fake LLM, and the saved report run uses the deterministic
+   grounded formatter. With a key, live model availability/latency/wording still depends on Groq.
+3. **Rule-based intent routing.** Intent classification and machine-ID extraction are
+   deterministic keyword/regex logic covering the required questions and common phrasings, not a
+   general NLU model. An unsupported question falls back to keyword search and answers honestly
+   if nothing matches.
+4. **Separate action-log database.** `agent_action_logs` lives in its own SQLite file rather
+   than `rag_metadata.sqlite` to survive metadata rebuilds; querying both in one SQL statement is
+   not supported.
+5. **Local demo API.** `/agent` and `/agent/logs` are local HTTP routes with the same minimal
+   validation approach as V0.4 and no authentication/rate limiting; secure them before public
+   exposure.
+6. **Small authored task set.** The five tasks are evidence-based checks against a 54-chunk
+   demo corpus, not an unbiased benchmark; they do not prove real-world agent robustness.
+
 ---
 
 ### Quick verification checklist
@@ -708,4 +995,7 @@ synthetic-data origin are intended to be mentioned in the answer text.
 | Vibration before/after evidence | `reports/vibration_gap_analysis.md`, `baseline/vectorstore_pdf_only/` |
 | Raw files unchanged | `tests/raw_manifest.json`, `tests/test_01_raw_integrity.py` |
 | Chatbot/server still work | `tests/test_07_chatbot_server.py`; run `python server.py` |
-| No secrets/large files in ZIP | Submission `FactoryPulse_V04_Final.zip` excludes `.venv`, caches, `.env` |
+| V0.5 agent tools + LangGraph workflow | `agent/tools.py`, `agent/graph.py`, `tests/test_agent_tools.py`, `tests/test_agent_workflow.py` |
+| V0.5 action-log schema and persistence | `agent_action_logs_schema.sql`, `agent/logger.py`, `data/processed/agent_action_logs.sqlite`, `tests/test_action_logs.py` |
+| V0.5 five tasks + evidence report | `run_v05_tests.py`, `reports/V05_IMPLEMENTATION_REPORT.md`, `reports/v05_test_results.{csv,json}`, `reports/v05_action_logs.csv`, `tests/test_tasks.py` |
+| No secrets in logs or repo | `reports/V05_IMPLEMENTATION_REPORT.md` secret scan; `.env` is git-ignored and not shipped |
